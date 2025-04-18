@@ -9,6 +9,10 @@ import { initializeUiEvents } from 'ui/events';
 import { initializeDisruptorHud } from './components/disruptors/DisruptorHud.js';
 import { initializeChallengeDisplay } from './components/challenges/ChallengeDisplay.js';
 import { initializePatternDisplay } from './components/patterns/PatternDisplay.js';
+import { initializeStabilityIndicator } from './components/stability/StabilityIndicator.js';
+import { initializeAnomalyIndicator } from './components/anomalies/AnomalyIndicator.js';
+import { initializeAnomalyPanel } from './components/anomalies/AnomalyPanel.js';
+import { initializeGameOverScreen } from './components/gameover/GameOverScreen.js';
 
 let initialized = false;
 
@@ -30,10 +34,16 @@ export function initializeUi() {
   initializeSplash();
   initializePanels();
   
-  // Initialize new gameplay UI components
+  // Initialize gameplay UI components
   initializeDisruptorHud();
   initializeChallengeDisplay();
   initializePatternDisplay();
+  
+  // Initialize challenge mode UI components
+  initializeStabilityIndicator();
+  initializeAnomalyIndicator();
+  initializeAnomalyPanel();
+  initializeGameOverScreen();
   
   initialized = true;
   

@@ -10,16 +10,24 @@ import { initializeDisruptors, useDisruptor } from './systems/disruptors/Disrupt
 import { initializePatterns } from './systems/patterns/PatternManager.js';
 import { initializeChallenges } from './systems/challenges/ChallengeManager.js';
 import { initializeGameState } from './game/GameState.js';
+import { initializeGameModes } from './game/GameModeManager.js';
+import { initializeFieldStability } from './systems/stability/FieldStabilityManager.js';
+import { initializeAnomalies } from './systems/anomalies/AnomalyManager.js';
+import { initializeRecovery } from './systems/recovery/RecoveryManager.js';
 
 const container = document.getElementById('viz-container');
 
 // Initialize core systems
 initializeUi();
 initializeGameState();
+initializeGameModes();
 initializeResources();
 initializeDisruptors();
 initializePatterns();
 initializeChallenges();
+initializeFieldStability();
+initializeAnomalies();
+initializeRecovery();
 
 // Canvas initialization
 const canvasElement = initializeCanvas(container);
@@ -63,6 +71,10 @@ document.addEventListener('game:pause', () => {
 
 document.addEventListener('game:resume', () => {
   gamePaused = false;
+});
+
+document.addEventListener('game:over', () => {
+  gamePaused = true;
 });
 
 // Spontaneous Disruptions

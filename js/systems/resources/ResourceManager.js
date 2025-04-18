@@ -29,6 +29,10 @@ export function initializeResources() {
   
   // Set up regeneration cycle
   setInterval(regenerateResources, 1000);
+  
+  // Listen for resource events
+  document.addEventListener('resource:add', handleResourceAdd);
+  document.addEventListener('resource:drain', handleResourceDrain);
 }
 
 /**
@@ -86,6 +90,22 @@ export function addResource(resourceId, amount) {
 }
 
 /**
+ * Handle resource add event
+ */
+function handleResourceAdd(event) {
+  const { resourceId, amount } = event.detail;
+  addResource(resourceId, amount);
+}
+
+/**
+ * Handle resource drain event
+ */
+function handleResourceDrain(event) {
+  const { resourceId, amount } = event.detail;
+  spendResource(resourceId, amount);
+}
+
+/**
  * Modify a resource's max value
  */
 export function setResourceMax(resourceId, newMax) {
@@ -97,6 +117,22 @@ export function setResourceMax(resourceId, newMax) {
   
   updateUiState(`resources.${resourceId}`, resource.current);
   updateResourceDisplay(resourceId, resource.current);
+  
+  return true;
+}
+
+/**
+ * Set a resource setting (max, regenRate, etc.)
+ */
+export function setResourceSetting(resourceId, setting, value) {
+  const resource = resources[resourceId];
+  if (!resource) return false;
+  
+  if (setting === 'baseRegenRate') {
+    resource.regenRate = value;
+  } else if (setting === 'maxValue') {
+    setResourceMax(resourceId, value);
+  }
   
   return true;
 }
