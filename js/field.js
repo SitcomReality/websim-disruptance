@@ -90,7 +90,13 @@ export function stepField() {
       let nextWaveComposition = {};
       
       // First handle the existing wave components at this location
-      const currentWaves = waveTypes[y][x];
+      const currentWaves = waveTypes[y][x] || {};
+      
+      // If we have displacement but no wave components, assign to default wave type
+      if (Math.abs(here) > 0.001 && Object.keys(currentWaves).length === 0) {
+        currentWaves[DEFAULT_WAVE_TYPE] = here;
+      }
+      
       for (const [waveId, value] of Object.entries(currentWaves)) {
         const waveProps = WAVE_TYPES[waveId.toUpperCase()] || WAVE_TYPES.STANDARD;
         
@@ -124,13 +130,17 @@ export function stepField() {
         let waveEndothermiaForce = endothermiaFactor * (Math.random() - 0.4);
         
         // Spite force is applied proportionally to this wave's contribution
-        let waveSpiteForce = value / here * spiteForce;
+        let waveSpiteForce = Math.abs(here) > 0.001 ? (value / here) * spiteForce : 0;
         
         // Total force for this wave component
         let waveTotalForce = tensionForce + selfRestoringForce + waveEndothermiaForce + waveSpiteForce;
         
-        // Update velocity and position for this wave component
+        // Initialize velocity for this wave component if needed
+        if (!velocity[y][x]) velocity[y][x] = {};
+        if (typeof velocity[y][x] === 'number') velocity[y][x] = { [DEFAULT_WAVE_TYPE]: velocity[y][x] };
         if (!velocity[y][x][waveId]) velocity[y][x][waveId] = 0;
+        
+        // Update velocity for this wave component
         velocity[y][x][waveId] = (velocity[y][x][waveId] + waveTotalForce) * waveDamping;
         
         // Store the next value for this wave type
@@ -143,8 +153,10 @@ export function stepField() {
           nextWaveComposition[waveId] = nextValue;
         }
         
-        // Add to total force
-        totalForce += waveTotalForce * (value / here);
+        // Add to total force (proportional to this wave's contribution to total displacement)
+        if (Math.abs(here) > 0.001) {
+          totalForce += waveTotalForce * (value / here);
+        }
       }
       
       // Now handle propagation from neighbors with different wave types
@@ -158,7 +170,9 @@ export function stepField() {
           
           // Only propagate if there's a significant value
           if (Math.abs(neighborAvg) > 0.01) {
-            // Initialize velocity for this wave type if needed
+            // Initialize velocity object if needed
+            if (!velocity[y][x]) velocity[y][x] = {};
+            if (typeof velocity[y][x] === 'number') velocity[y][x] = { [DEFAULT_WAVE_TYPE]: velocity[y][x] };
             if (!velocity[y][x][waveId]) velocity[y][x][waveId] = 0;
             
             // Add a small impulse in the direction of the neighbor wave
@@ -170,39 +184,46 @@ export function stepField() {
         }
       }
       
-      // Handle the case where there are no wave components yet
+      // Handle the case where there are no wave components yet and we have displacement
+      // This was the source of the bug - trying to set a property on a number
       if (Object.keys(currentWaves).length === 0 && Object.keys(neighborWaveComponents).length === 0) {
-        // Update velocity based on tension, restoring force, damping, and Endothermia
-        // The tension force tries to equalize with neighbors
-        let tensionForce = (average - here) * tension;
-        // The restoring force always pulls the displacement back towards zero
-        let selfRestoringForce = -here * restoringFactor;
-        // Endothermia: small constant positive force (can be adjusted)
-        let endothermiaForce = endothermiaFactor * (Math.random() - 0.4); // Add slight randomness
+        // Update overall velocity if there's no wave-specific velocity
+        if (!velocity[y][x] || typeof velocity[y][x] === 'number') {
+          // Convert velocity to an object if it's still a number
+          if (typeof velocity[y][x] === 'number') {
+            const oldVelocity = velocity[y][x];
+            velocity[y][x] = {};
+            velocity[y][x][DEFAULT_WAVE_TYPE] = oldVelocity;
+          } else if (!velocity[y][x]) {
+            velocity[y][x] = {};
+          }
+          
+          // The tension force tries to equalize with neighbors
+          let tensionForce = (average - here) * tension;
+          // The restoring force always pulls the displacement back towards zero
+          let selfRestoringForce = -here * restoringFactor;
+          // Endothermia: small constant positive force (can be adjusted)
+          let endothermiaForce = endothermiaFactor * (Math.random() - 0.4); // Add slight randomness
 
-        // Total force includes the new Spite Diversion component
-        totalForce = tensionForce + selfRestoringForce + endothermiaForce + spiteForce;
+          // Total force includes the new Spite Diversion component
+          totalForce = tensionForce + selfRestoringForce + endothermiaForce + spiteForce;
 
-        // If we have displacement but no wave type, assign it to the default type
-        if (Math.abs(here) > 0.001) {
-          nextWaveComposition[DEFAULT_WAVE_TYPE] = here;
+          // If we have displacement but no wave type, assign it to the default type
+          if (Math.abs(here) > 0.001) {
+            nextWaveComposition[DEFAULT_WAVE_TYPE] = here;
+            // Update velocity for the default wave type
+            velocity[y][x][DEFAULT_WAVE_TYPE] = (velocity[y][x][DEFAULT_WAVE_TYPE] || 0) + totalForce;
+            velocity[y][x][DEFAULT_WAVE_TYPE] *= damping;
+          }
         }
       }
       
-      // Apply final velocity update if we have a total non-specific force
-      if (totalForce !== 0) {
-        velocity[y][x] = (velocity[y][x] + totalForce) * damping;
-      
-        // Update field position based on velocity
-        nextField[y][x] = here + velocity[y][x];
-      } else {
-        // Calculate the sum of all wave components for the total field value
-        let totalDisplacement = 0;
-        for (const value of Object.values(nextWaveComposition)) {
-          totalDisplacement += value;
-        }
-        nextField[y][x] = totalDisplacement;
+      // Calculate the sum of all wave components for the total field value
+      let totalDisplacement = 0;
+      for (const value of Object.values(nextWaveComposition)) {
+        totalDisplacement += value;
       }
+      nextField[y][x] = totalDisplacement;
       
       // Store the wave composition for this point
       nextWaveTypes[y][x] = nextWaveComposition;
@@ -236,15 +257,23 @@ export function excite(gx, gy, strength = 1, radius = 1, waveType = DEFAULT_WAVE
         field[yy][xx] += appliedStrength;
         
         // Add to the specific wave type component
+        if (!waveTypes[yy][xx]) waveTypes[yy][xx] = {};
         if (!waveTypes[yy][xx][waveType]) {
           waveTypes[yy][xx][waveType] = 0;
         }
         waveTypes[yy][xx][waveType] += appliedStrength;
         
-        // Optional: Add a bit to velocity for immediate impact
+        // Initialize velocity for this wave type if needed
+        if (!velocity[yy][xx]) velocity[yy][xx] = {};
+        if (typeof velocity[yy][xx] === 'number') {
+          const oldVelocity = velocity[yy][xx];
+          velocity[yy][xx] = { [DEFAULT_WAVE_TYPE]: oldVelocity };
+        }
         if (!velocity[yy][xx][waveType]) {
           velocity[yy][xx][waveType] = 0;
         }
+        
+        // Add to velocity for immediate impact
         velocity[yy][xx][waveType] += appliedStrength * 0.05;
       }
     }
