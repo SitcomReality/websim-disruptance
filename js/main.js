@@ -1,6 +1,6 @@
 // Main application entry point
 
-import { initializeSVG, render, handleResize, getSVG } from 'renderer';
+import { initializeCanvas, render, handleResize, getCanvas } from 'renderer';
 import { stepField, excite } from 'field';
 import { setupInputHandlers } from 'input';
 import { spontaneousInterval, spontaneousChance, spontaneousMinIntensity, spontaneousMaxIntensity, gridX, gridY } from 'config';
@@ -8,8 +8,14 @@ import { spontaneousInterval, spontaneousChance, spontaneousMinIntensity, sponta
 const container = document.getElementById('viz-container');
 
 // Initialization
-const svgElement = initializeSVG(container);
-setupInputHandlers(svgElement); // Pass svg element if needed by input module later
+const canvasElement = initializeCanvas(container);
+if (canvasElement) {
+    setupInputHandlers(canvasElement); 
+} else {
+    console.error("Failed to initialize canvas.");
+    // Optionally display an error message to the user
+}
+
 
 // Animation Loop
 function animate() {
@@ -17,12 +23,15 @@ function animate() {
   for (let i = 0; i < 2; i++) {
     stepField();
   }
-  render();
+  render(); 
   requestAnimationFrame(animate);
 }
 
-// Start animation
-animate();
+// Start animation only if canvas initialized
+if (canvasElement) {
+    animate();
+}
+
 
 // Spontaneous Disruptions
 setInterval(() => {
@@ -42,7 +51,7 @@ let resizeTimeout;
 window.addEventListener('resize', () => {
     clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(() => {
-        handleResize(container);
+        handleResize(container); 
         // Potentially reset field or adjust simulation if needed on resize
     }, 100); // Debounce resize event
 });
