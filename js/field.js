@@ -1,6 +1,6 @@
 // Manages the simulation field state and physics updates
 
-import { gridX, gridY, damping, tension } from 'config';
+import { gridX, gridY, damping, tension, restoringFactor } from 'config';
 
 let field = []; // 2D array for displacement values
 let velocity = []; // 2D array for velocity values
@@ -37,10 +37,15 @@ export function stepField() {
 
       const average = count > 0 ? sum / count : 0;
 
-      // Update velocity based on tension and damping
-      // (Potential place to explore "Existential Inertia" concepts)
-      let force = (average - here) * tension;
-      velocity[y][x] = (velocity[y][x] + force) * damping;
+      // Update velocity based on tension, restoring force, and damping
+      // The tension force tries to equalize with neighbors
+      let tensionForce = (average - here) * tension;
+      // The restoring force always pulls the displacement back towards zero
+      let selfRestoringForce = -here * restoringFactor;
+
+      let totalForce = tensionForce + selfRestoringForce;
+
+      velocity[y][x] = (velocity[y][x] + totalForce) * damping;
 
       // Update field position based on velocity
       nextField[y][x] = here + velocity[y][x];
