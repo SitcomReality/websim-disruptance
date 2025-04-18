@@ -7,44 +7,9 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- UI Overlay Container -->
-  <div id="ui-overlay">
-    <!-- Notification Area -->
-    <div id="notification-container"></div>
-    
-    <!-- HUD Container -->
-    <div id="hud-container">
-      <div id="resource-display"></div>
-      <div id="status-indicators"></div>
-    </div>
-    
-    <!-- Splash Screen Container -->
-    <div id="splash-container" class="active">
-      <div class="splash-content">
-        <h1>Disruptance</h1>
-        <p>Click or drag to disrupt the calm. Watch the disturbance ripple across the field.</p>
-        <button id="start-game-btn" class="ui-button">Start Experience</button>
-      </div>
-    </div>
-    
-    <!-- History Panel (Collapsible) -->
-    <div id="history-panel" class="ui-panel collapsed">
-      <div class="panel-header">
-        <h3>History</h3>
-        <button class="toggle-panel-btn">▼</button>
-      </div>
-      <div class="panel-content">
-        <div id="history-graph"></div>
-        <div id="history-log"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Visualization -->
-  <div id="viz-container">
-    <canvas id="viz-canvas"></canvas>
-  </div>
-  
+  <h1>Disruptance</h1>
+  <div class="instruction">Click or drag to disrupt the calm. Watch the disturbance ripple across the field.</div>
+  <div id="viz-container"></div>
   <div class="credit">2024 &mdash; Interactive Visualization</div>
 
   <script type="importmap">
@@ -53,14 +18,7 @@
         "config": "./js/config.js",
         "field": "./js/field.js",
         "renderer": "./js/renderer.js",
-        "input": "./js/input.js",
-        "ui/manager": "./js/ui/UiManager.js",
-        "ui/notifications": "./js/ui/components/notifications/NotificationManager.js",
-        "ui/hud": "./js/ui/components/hud/HudManager.js",
-        "ui/splash": "./js/ui/components/splash/SplashManager.js",
-        "ui/panels": "./js/ui/components/panels/PanelManager.js",
-        "ui/state": "./js/ui/UiState.js",
-        "ui/events": "./js/ui/UiEvents.js"
+        "input": "./js/input.js"
       }
     }
   </script>
@@ -68,3 +26,4 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
+
