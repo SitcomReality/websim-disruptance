@@ -1,8 +1,8 @@
 // Handles user input (pointer events)
 
 import { excite } from 'field';
-import { getSpacing, getSVG, gridX, gridY } from 'renderer';
-import { clickStrength, dragStrength } from 'config';
+import { getSpacing, getSVG } from 'renderer';
+import { clickStrength, dragStrength, gridX, gridY } from 'config';
 
 let dragging = false;
 
@@ -23,7 +23,6 @@ function getGridCoordinates(event) {
   // Also return original SVG coordinates for potential future use
   return { gx, gy, svgX: x, svgY: y };
 }
-
 
 /** Sets up event listeners for pointer interactions */
 export function setupInputHandlers() {
