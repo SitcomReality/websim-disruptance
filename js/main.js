@@ -1,9 +1,9 @@
 // Main application entry point
 
-import { initializeSVG, render, handleResize, getSVG } from './renderer.js';
-import { stepField, excite } from './field.js';
-import { setupInputHandlers } from './input.js';
-import { spontaneousInterval, spontaneousChance, spontaneousMinIntensity, spontaneousMaxIntensity, gridX, gridY } from './config.js';
+import { initializeSVG, render, handleResize, getSVG } from 'renderer';
+import { stepField, excite } from 'field';
+import { setupInputHandlers } from 'input';
+import { spontaneousInterval, spontaneousChance, spontaneousMinIntensity, spontaneousMaxIntensity, gridX, gridY } from 'config';
 
 const container = document.getElementById('viz-container');
 

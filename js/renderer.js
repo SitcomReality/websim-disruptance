@@ -1,7 +1,7 @@
 // Handles SVG creation and rendering updates
 
-import { gridX, gridY, baseRadius, radiusScale, baseOpacity, opacityScale } from './config';
-import { getField } from './field';
+import { gridX, gridY, baseRadius, radiusScale, baseOpacity, opacityScale } from 'config';
+import { getField } from 'field';
 
 const svgNS = "http://www.w3.org/2000/svg";
 let svg;

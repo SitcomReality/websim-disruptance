@@ -1,8 +1,8 @@
 // Handles user input (pointer events)
 
-import { excite } from './field';
-import { getSpacing, getSVG, gridX, gridY } from './renderer';
-import { clickStrength, dragStrength } from './config';
+import { excite } from 'field';
+import { getSpacing, getSVG, gridX, gridY } from 'renderer';
+import { clickStrength, dragStrength } from 'config';
 
 let dragging = false;
 

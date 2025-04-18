@@ -1,6 +1,6 @@
 // Manages the simulation field state and physics updates
 
-import { gridX, gridY, damping, tension } from './config.js';
+import { gridX, gridY, damping, tension } from 'config';
 
 let field = []; // 2D array for displacement values
 let velocity = []; // 2D array for velocity values
