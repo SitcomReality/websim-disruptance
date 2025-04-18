@@ -14,6 +14,7 @@ import { initializeAnomalyIndicator } from './components/anomalies/AnomalyIndica
 import { initializeAnomalyPanel } from './components/anomalies/AnomalyPanel.js';
 import { initializeGameOverScreen } from './components/gameover/GameOverScreen.js';
 import { initializeWaveTypeIndicator } from './components/waves/WaveTypeIndicator.js';
+import { initializePropertyManager } from './components/properties/PropertyManager.js';
 
 let initialized = false;
 
@@ -39,6 +40,9 @@ export function initializeUi() {
   initializeDisruptorHud();
   initializeChallengeDisplay();
   initializePatternDisplay();
+  
+  // Initialize circle-property UI
+  initializePropertyManager();
   
   // Initialize challenge mode UI components
   initializeStabilityIndicator();

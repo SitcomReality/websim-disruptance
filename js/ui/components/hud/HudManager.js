@@ -2,6 +2,7 @@
 
 import { getOrCreateElement } from 'ui/manager';
 import { getUiState, updateUiState } from 'ui/state';
+import { RESOURCE_TYPES } from '../../../systems/resources/ResourceTypes.js';
 
 let hudContainer;
 let resourceDisplay;
@@ -21,10 +22,14 @@ export function initializeHud() {
   // Create initial resources
   createResourceDisplay('energy', 'Energy', 5);
   createResourceDisplay('stability', 'Stability', 3);
+  // Create property-points display
+  const propType = RESOURCE_TYPES.PROPERTY;
+  createResourceDisplay(propType.id, propType.name, propType.maxValue);
   
   // Listen for resource updates
   document.addEventListener('ui:resources-energy-changed', updateEnergyDisplay);
   document.addEventListener('ui:resources-stability-changed', updateStabilityDisplay);
+  document.addEventListener('ui:resources-property-changed', updatePropertyDisplay);
 }
 
 /**
@@ -87,6 +92,13 @@ function updateEnergyDisplay(event) {
  */
 function updateStabilityDisplay(event) {
   updateResourceDisplay('stability', event.detail.newValue);
+}
+
+/**
+ * Update property-points display
+ */
+function updatePropertyDisplay(event) {
+  updateResourceDisplay('property', event.detail.newValue);
 }
 
 /**

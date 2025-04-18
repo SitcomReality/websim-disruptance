@@ -17,6 +17,9 @@ export const radiusScale = 7; // How much displacement affects radius
 export const baseOpacity = 0.7; // Base opacity of dots
 export const opacityScale = 0.3; // How much displacement affects opacity
 
+// New cap for circle rendering
+export const maxCircleRadius = 20; // Maximum circle radius in logical pixels
+
 // Input parameters
 export const clickStrength = 1.5; // Initial impact strength on click
 export const dragStrength = 0.2; // Impact strength while dragging

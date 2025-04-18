@@ -41,5 +41,15 @@ export const RESOURCE_TYPES = {
     maxValue: 3,
     baseRegenRate: 0.01,
     color: '#ffb84d'
+  },
+
+  // Property points for assigning circle properties
+  PROPERTY: {
+    id: 'property',
+    name: 'Property Points',
+    description: 'Points used to assign special circle properties',
+    maxValue: 3,
+    baseRegenRate: 0,
+    color: '#a0ff57'
   }
 };

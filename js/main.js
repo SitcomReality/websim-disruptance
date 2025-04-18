@@ -3,6 +3,8 @@
 import { initializeCanvas, render, handleResize, getCanvas } from 'renderer';
 import { stepField, excite } from 'field';
 import { setupInputHandlers } from 'input';
+import { getUiState } from 'ui/state';
+import { applyProperty } from 'ui/properties';
 import { spontaneousInterval, spontaneousChance, spontaneousMinIntensity, spontaneousMaxIntensity, gridX, gridY } from 'config';
 import { initializeUi } from 'ui/manager';
 import { initializeResources } from './systems/resources/ResourceManager.js';
@@ -34,10 +36,13 @@ initializeWaveTypes();
 // Canvas initialization
 const canvasElement = initializeCanvas(container);
 if (canvasElement) {
-    // Modified input handler to use disruptors
     setupInputHandlers(canvasElement, (x, y) => {
-      useDisruptor(x, y);
-    }); 
+      if (getUiState().properties.selected) {
+        applyProperty(x, y);
+      } else {
+        useDisruptor(x, y);
+      }
+    });
 } else {
     console.error("Failed to initialize canvas.");
 }
@@ -48,7 +53,6 @@ let gamePaused = true;
 // Animation Loop
 function animate() {
   if (!gamePaused) {
-    // Run multiple simulation steps per frame for smoother ripples
     for (let i = 0; i < 2; i++) {
       stepField();
     }
@@ -57,12 +61,10 @@ function animate() {
   requestAnimationFrame(animate);
 }
 
-// Start animation only if canvas initialized
 if (canvasElement) {
     animate();
 }
 
-// Listen for game state changes
 document.addEventListener('game:start', () => {
   gamePaused = false;
 });
@@ -79,15 +81,12 @@ document.addEventListener('game:over', () => {
   gamePaused = true;
 });
 
-// Spontaneous Disruptions
 setInterval(() => {
   if (!gamePaused && Math.random() < spontaneousChance) {
-    // Excite a random grid point
     const rx = Math.floor(Math.random() * gridX);
     const ry = Math.floor(Math.random() * gridY);
     const strength = spontaneousMinIntensity + (spontaneousMaxIntensity - spontaneousMinIntensity) * Math.random();
     
-    // Use random wave type for spontaneous disruptions
     const waveTypes = ['standard', 'harmonic', 'quantum', 'void'];
     const randomWaveType = waveTypes[Math.floor(Math.random() * waveTypes.length)];
     
@@ -95,11 +94,10 @@ setInterval(() => {
   }
 }, spontaneousInterval);
 
-// Handle window resize
 let resizeTimeout;
 window.addEventListener('resize', () => {
     clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(() => {
         handleResize(container);
-    }, 100); // Debounce resize event
+    }, 100); 
 });

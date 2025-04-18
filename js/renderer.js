@@ -1,6 +1,6 @@
 // Handles Canvas creation and rendering updates
 
-import { gridX, gridY, baseRadius, radiusScale, baseOpacity, opacityScale } from 'config';
+import { gridX, gridY, baseRadius, radiusScale, baseOpacity, opacityScale, maxCircleRadius } from 'config';
 import { getField, getWaveComposition } from 'field';
 import { WAVE_TYPES, DEFAULT_WAVE_TYPE } from './systems/waves/WaveTypes.js';
 
@@ -48,7 +48,8 @@ export function render() {
 
       // Calculate radius (adjusting for pixel ratio)
       let r = (baseRadius + radiusScale * Math.abs(z)) * pixelRatio;
-      r = Math.max(0.5 * pixelRatio, r); // Ensure minimum radius
+      r = Math.max(0.5 * pixelRatio, r);                 // Ensure minimum radius
+      r = Math.min(r, maxCircleRadius * pixelRatio);     // Cap maximum radius
 
       // Calculate color based on wave composition
       const comp = waveComposition[y][x];
