@@ -21,6 +21,7 @@ export function initializeChallenges() {
   document.addEventListener('disruptor:used', updateChallengeProgress);
   document.addEventListener('pattern:recognized', updateChallengeProgress);
   document.addEventListener('resource:gained', updateChallengeProgress);
+  document.addEventListener('stability:changed', updateChallengeProgress);
 }
 
 /**
@@ -99,6 +100,13 @@ function updateChallengeProgress(event) {
             challengesUpdated = true;
           }
           break;
+        
+        case 'stability': // Handle stability events if challenges require it
+          if (challenge.goalType === 'reachStability' && event.detail.value >= challenge.goal) {
+            challenge.progress = challenge.goal; // Mark as complete
+            challengesUpdated = true;
+          }
+          break;
       }
       
       // Check if challenge is completed
@@ -167,6 +175,45 @@ function completeChallenge(challenge) {
   
   // Add new challenges if needed
   addFollowupChallenges(challenge);
+}
+
+/**
+ * Activate a specific challenge by ID
+ */
+export function activateChallenge(challengeId) {
+  // Define potential challenges here or load from config
+  const availableChallenges = {
+    'field-survival': {
+      id: 'field-survival',
+      name: 'Field Survival',
+      description: 'Survive for 2 minutes in challenge mode',
+      type: 'time', // Or a more appropriate type
+      progress: 0,
+      goal: 120, // seconds
+      reward: {
+        resources: { resonance: 2, stability: 1 },
+        unlocks: []
+      }
+    }
+    // ... other specific challenges
+  };
+
+  const challengeToAdd = availableChallenges[challengeId];
+  
+  if (challengeToAdd && !activeChallenges.some(c => c.id === challengeId)) {
+    activeChallenges.push(challengeToAdd);
+    updateUiState('activeChallenges', [...activeChallenges]);
+    
+    // Log activation
+    document.dispatchEvent(new CustomEvent('history:log', {
+      detail: {
+        message: `Challenge activated: ${challengeToAdd.name}`
+      }
+    }));
+    
+    // TODO: Add time-based challenge progress tracking if needed
+    // For now, assuming other systems handle the 'time' type progress
+  }
 }
 
 /**
