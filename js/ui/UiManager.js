@@ -6,6 +6,9 @@ import { initializeSplash } from 'ui/splash';
 import { initializePanels } from 'ui/panels';
 import { initializeUiState } from 'ui/state';
 import { initializeUiEvents } from 'ui/events';
+import { initializeDisruptorHud } from './components/disruptors/DisruptorHud.js';
+import { initializeChallengeDisplay } from './components/challenges/ChallengeDisplay.js';
+import { initializePatternDisplay } from './components/patterns/PatternDisplay.js';
 
 let initialized = false;
 
@@ -26,6 +29,11 @@ export function initializeUi() {
   initializeHud();
   initializeSplash();
   initializePanels();
+  
+  // Initialize new gameplay UI components
+  initializeDisruptorHud();
+  initializeChallengeDisplay();
+  initializePatternDisplay();
   
   initialized = true;
   

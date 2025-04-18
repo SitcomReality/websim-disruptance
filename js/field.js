@@ -2,7 +2,7 @@
 
 import {
   gridX, gridY, damping, tension, restoringFactor,
-  endothermiaFactor, spiteThreshold, spiteFactor // New physics params
+  endothermiaFactor, spiteThreshold, spiteFactor
 } from 'config';
 
 let field = []; // 2D array for displacement values
@@ -83,16 +83,16 @@ export function stepField() {
 }
 
 /** Applies a disturbance to the field */
-export function excite(gx, gy, strength = 1) {
+export function excite(gx, gy, strength = 1, radius = 1) {
   // Apply disturbance in a small radius around the target grid point
-  for (let dy = -2; dy <= 2; dy++) {
-    for (let dx = -2; dx <= 2; dx++) {
+  for (let dy = -3; dy <= 3; dy++) {
+    for (let dx = -3; dx <= 3; dx++) {
       let xx = gx + dx;
       let yy = gy + dy;
       // Check bounds
       if (xx >= 0 && xx < gridX && yy >= 0 && yy < gridY) {
         let dist = Math.sqrt(dx*dx + dy*dy); // Euclidean distance for smoother falloff
-        let falloff = Math.max(0, 1 - dist * 0.4); // Adjusted falloff
+        let falloff = Math.max(0, 1 - dist * 0.4 / radius); // Adjusted falloff with radius parameter
         let appliedStrength = strength * falloff * falloff; // Squared falloff for sharper peak
         field[yy][xx] += appliedStrength;
         // Optional: Add a bit to velocity for immediate impact

@@ -1,10 +1,10 @@
 // Handles user input (pointer events)
 
-import { excite } from 'field';
 import { getSpacing, getCanvas, getDimensions } from 'renderer';
-import { clickStrength, dragStrength, gridX, gridY } from 'config';
+import { gridX, gridY } from 'config';
 
 let dragging = false;
+let clickCallback = null;
 
 /** Maps pointer coordinates to grid coordinates */
 function getGridCoordinates(event) {
@@ -37,17 +37,20 @@ function getGridCoordinates(event) {
 }
 
 /** Sets up event listeners for pointer interactions */
-export function setupInputHandlers(targetElement) { 
+export function setupInputHandlers(targetElement, onClickCallback) { 
     if (!targetElement) {
         console.error("Target element not provided for input handlers.");
         return;
     }
+    
+    // Store click callback for later use
+    clickCallback = onClickCallback;
 
     targetElement.addEventListener('pointerdown', e => {
         const coords = getGridCoordinates(e);
         if (coords) {
             dragging = true;
-            excite(coords.gx, coords.gy, clickStrength);
+            if (clickCallback) clickCallback(coords.gx, coords.gy);
             targetElement.setPointerCapture(e.pointerId); 
         }
     });
@@ -56,8 +59,8 @@ export function setupInputHandlers(targetElement) {
         if (!dragging) return;
         const coords = getGridCoordinates(e);
         if (coords) {
-            // Apply weaker excitation during drag
-            excite(coords.gx, coords.gy, dragStrength);
+            // Apply interaction during drag if callback provided
+            if (clickCallback) clickCallback(coords.gx, coords.gy);
         }
     });
 
