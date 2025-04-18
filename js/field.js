@@ -4,20 +4,26 @@ import {
   gridX, gridY, damping, tension, restoringFactor,
   endothermiaFactor, spiteThreshold, spiteFactor
 } from 'config';
+import { WAVE_TYPES, DEFAULT_WAVE_TYPE } from './systems/waves/WaveTypes.js';
 
 let field = []; // 2D array for displacement values
 let velocity = []; // 2D array for velocity values
+let waveTypes = []; // 2D array of arrays for tracking wave composition
 
 /** Initializes the field and velocity arrays */
 export function initializeField() {
   field = [];
   velocity = [];
+  waveTypes = [];
   for (let y = 0; y < gridY; y++) {
     field[y] = [];
     velocity[y] = [];
+    waveTypes[y] = [];
     for (let x = 0; x < gridX; x++) {
       field[y][x] = 0;
       velocity[y][x] = 0;
+      // Initialize an empty object to track wave components
+      waveTypes[y][x] = {}; 
     }
   }
 }
@@ -25,14 +31,21 @@ export function initializeField() {
 /** Performs one simulation step */
 export function stepField() {
   let nextField = [];
+  let nextWaveTypes = [];
+  
   // 2D finite difference: neighbors coupling
   for (let y = 0; y < gridY; y++) {
     nextField[y] = [];
+    nextWaveTypes[y] = [];
+    
     for (let x = 0; x < gridX; x++) {
       let here = field[y][x];
       let sumDisplacement = 0;
       let count = 0;
       let spiteForce = 0; // Initialize Spite Diversion force for this point
+      
+      // Track wave components from neighbors for propagation
+      let neighborWaveComponents = {};
 
       // Check neighbors
       const neighbors = [
@@ -57,33 +70,157 @@ export function stepField() {
                 spiteForce += (here - neighborDisplacement) * spiteFactor;
           }
           // --- End Spite Diversion Logic ---
+          
+          // Accumulate wave components from neighbors
+          const neighborWaves = waveTypes[ny][nx];
+          for (const [waveId, value] of Object.entries(neighborWaves)) {
+            if (!neighborWaveComponents[waveId]) {
+              neighborWaveComponents[waveId] = { sum: 0, count: 0, properties: WAVE_TYPES[waveId.toUpperCase()] };
+            }
+            neighborWaveComponents[waveId].sum += value;
+            neighborWaveComponents[waveId].count++;
+          }
         }
       }
 
       const average = count > 0 ? sumDisplacement / count : 0;
 
-      // Update velocity based on tension, restoring force, damping, Endothermia, and Spite
-      // The tension force tries to equalize with neighbors
-      let tensionForce = (average - here) * tension;
-      // The restoring force always pulls the displacement back towards zero
-      let selfRestoringForce = -here * restoringFactor;
-      // Endothermia: small constant positive force (can be adjusted)
-      let endothermiaForce = endothermiaFactor * (Math.random() - 0.4); // Add slight randomness
+      // Apply different physics for each wave component
+      let totalForce = 0;
+      let nextWaveComposition = {};
+      
+      // First handle the existing wave components at this location
+      const currentWaves = waveTypes[y][x];
+      for (const [waveId, value] of Object.entries(currentWaves)) {
+        const waveProps = WAVE_TYPES[waveId.toUpperCase()] || WAVE_TYPES.STANDARD;
+        
+        // Calculate adjusted physics constants for this wave type
+        const waveDamping = damping * waveProps.dampingFactor;
+        const waveTension = tension * waveProps.tensionFactor;
+        const waveRestoringFactor = restoringFactor * waveProps.restoreFactor;
+        
+        // Calculate force contributions for this wave type
+        let waveNeighborAvg = 0;
+        let waveNeighborCount = 0;
+        
+        // Get neighbor values of the same wave type if available
+        if (neighborWaveComponents[waveId]) {
+          waveNeighborAvg = neighborWaveComponents[waveId].sum / neighborWaveComponents[waveId].count;
+          waveNeighborCount = neighborWaveComponents[waveId].count;
+          
+          // Remove this wave from neighbors so we don't double-count
+          delete neighborWaveComponents[waveId];
+        }
+        
+        // Calculate tension force specific to this wave type
+        let tensionForce = waveNeighborCount > 0 ? 
+            (waveNeighborAvg - value) * waveTension : 
+            0;
+            
+        // Restoring force always pulls the displacement back towards zero
+        let selfRestoringForce = -value * waveRestoringFactor;
+        
+        // Endothermia affects all waves
+        let waveEndothermiaForce = endothermiaFactor * (Math.random() - 0.4);
+        
+        // Spite force is applied proportionally to this wave's contribution
+        let waveSpiteForce = value / here * spiteForce;
+        
+        // Total force for this wave component
+        let waveTotalForce = tensionForce + selfRestoringForce + waveEndothermiaForce + waveSpiteForce;
+        
+        // Update velocity and position for this wave component
+        if (!velocity[y][x][waveId]) velocity[y][x][waveId] = 0;
+        velocity[y][x][waveId] = (velocity[y][x][waveId] + waveTotalForce) * waveDamping;
+        
+        // Store the next value for this wave type
+        let nextValue = value + velocity[y][x][waveId];
+        
+        // If it's very close to zero, clean it up
+        if (Math.abs(nextValue) < 0.001) {
+          nextValue = 0;
+        } else {
+          nextWaveComposition[waveId] = nextValue;
+        }
+        
+        // Add to total force
+        totalForce += waveTotalForce * (value / here);
+      }
+      
+      // Now handle propagation from neighbors with different wave types
+      for (const [waveId, data] of Object.entries(neighborWaveComponents)) {
+        if (data.count > 0) {
+          const waveProps = data.properties || WAVE_TYPES.STANDARD;
+          
+          // Calculate the propagation effect
+          const propagationStrength = 0.2 * waveProps.tensionFactor;
+          const neighborAvg = data.sum / data.count;
+          
+          // Only propagate if there's a significant value
+          if (Math.abs(neighborAvg) > 0.01) {
+            // Initialize velocity for this wave type if needed
+            if (!velocity[y][x][waveId]) velocity[y][x][waveId] = 0;
+            
+            // Add a small impulse in the direction of the neighbor wave
+            velocity[y][x][waveId] += neighborAvg * propagationStrength;
+            
+            // Store the wave component
+            nextWaveComposition[waveId] = (nextWaveComposition[waveId] || 0) + velocity[y][x][waveId];
+          }
+        }
+      }
+      
+      // Handle the case where there are no wave components yet
+      if (Object.keys(currentWaves).length === 0 && Object.keys(neighborWaveComponents).length === 0) {
+        // Update velocity based on tension, restoring force, damping, and Endothermia
+        // The tension force tries to equalize with neighbors
+        let tensionForce = (average - here) * tension;
+        // The restoring force always pulls the displacement back towards zero
+        let selfRestoringForce = -here * restoringFactor;
+        // Endothermia: small constant positive force (can be adjusted)
+        let endothermiaForce = endothermiaFactor * (Math.random() - 0.4); // Add slight randomness
 
-      // Total force includes the new Spite Diversion component
-      let totalForce = tensionForce + selfRestoringForce + endothermiaForce + spiteForce;
+        // Total force includes the new Spite Diversion component
+        totalForce = tensionForce + selfRestoringForce + endothermiaForce + spiteForce;
 
-      velocity[y][x] = (velocity[y][x] + totalForce) * damping;
-
-      // Update field position based on velocity
-      nextField[y][x] = here + velocity[y][x];
+        // If we have displacement but no wave type, assign it to the default type
+        if (Math.abs(here) > 0.001) {
+          nextWaveComposition[DEFAULT_WAVE_TYPE] = here;
+        }
+      }
+      
+      // Apply final velocity update if we have a total non-specific force
+      if (totalForce !== 0) {
+        velocity[y][x] = (velocity[y][x] + totalForce) * damping;
+      
+        // Update field position based on velocity
+        nextField[y][x] = here + velocity[y][x];
+      } else {
+        // Calculate the sum of all wave components for the total field value
+        let totalDisplacement = 0;
+        for (const value of Object.values(nextWaveComposition)) {
+          totalDisplacement += value;
+        }
+        nextField[y][x] = totalDisplacement;
+      }
+      
+      // Store the wave composition for this point
+      nextWaveTypes[y][x] = nextWaveComposition;
     }
   }
+  
   field = nextField;
+  waveTypes = nextWaveTypes;
 }
 
 /** Applies a disturbance to the field */
-export function excite(gx, gy, strength = 1, radius = 1) {
+export function excite(gx, gy, strength = 1, radius = 1, waveType = DEFAULT_WAVE_TYPE) {
+  // Get wave properties
+  const waveProps = WAVE_TYPES[waveType.toUpperCase()] || WAVE_TYPES.STANDARD;
+  
+  // Apply the wave type's strength factor
+  const adjustedStrength = strength * waveProps.strengthFactor;
+  
   // Apply disturbance in a small radius around the target grid point
   for (let dy = -3; dy <= 3; dy++) {
     for (let dx = -3; dx <= 3; dx++) {
@@ -93,10 +230,22 @@ export function excite(gx, gy, strength = 1, radius = 1) {
       if (xx >= 0 && xx < gridX && yy >= 0 && yy < gridY) {
         let dist = Math.sqrt(dx*dx + dy*dy); // Euclidean distance for smoother falloff
         let falloff = Math.max(0, 1 - dist * 0.4 / radius); // Adjusted falloff with radius parameter
-        let appliedStrength = strength * falloff * falloff; // Squared falloff for sharper peak
+        let appliedStrength = adjustedStrength * falloff * falloff; // Squared falloff for sharper peak
+        
+        // Add to the field's total displacement
         field[yy][xx] += appliedStrength;
+        
+        // Add to the specific wave type component
+        if (!waveTypes[yy][xx][waveType]) {
+          waveTypes[yy][xx][waveType] = 0;
+        }
+        waveTypes[yy][xx][waveType] += appliedStrength;
+        
         // Optional: Add a bit to velocity for immediate impact
-        velocity[yy][xx] += appliedStrength * 0.05;
+        if (!velocity[yy][xx][waveType]) {
+          velocity[yy][xx][waveType] = 0;
+        }
+        velocity[yy][xx][waveType] += appliedStrength * 0.05;
       }
     }
   }
@@ -105,6 +254,11 @@ export function excite(gx, gy, strength = 1, radius = 1) {
 /** Returns the current field state */
 export function getField() {
   return field;
+}
+
+/** Returns the current wave composition data */
+export function getWaveComposition() {
+  return waveTypes;
 }
 
 // Initialize on load

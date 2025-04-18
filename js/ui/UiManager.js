@@ -13,6 +13,7 @@ import { initializeStabilityIndicator } from './components/stability/StabilityIn
 import { initializeAnomalyIndicator } from './components/anomalies/AnomalyIndicator.js';
 import { initializeAnomalyPanel } from './components/anomalies/AnomalyPanel.js';
 import { initializeGameOverScreen } from './components/gameover/GameOverScreen.js';
+import { initializeWaveTypeIndicator } from './components/waves/WaveTypeIndicator.js';
 
 let initialized = false;
 

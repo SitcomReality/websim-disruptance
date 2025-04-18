@@ -14,6 +14,7 @@ import { initializeGameModes } from './game/GameModeManager.js';
 import { initializeFieldStability } from './systems/stability/FieldStabilityManager.js';
 import { initializeAnomalies } from './systems/anomalies/AnomalyManager.js';
 import { initializeRecovery } from './systems/recovery/RecoveryManager.js';
+import { initializeWaveTypes } from './systems/waves/WaveManager.js';
 
 const container = document.getElementById('viz-container');
 
@@ -28,6 +29,7 @@ initializeChallenges();
 initializeFieldStability();
 initializeAnomalies();
 initializeRecovery();
+initializeWaveTypes();
 
 // Canvas initialization
 const canvasElement = initializeCanvas(container);
@@ -84,7 +86,12 @@ setInterval(() => {
     const rx = Math.floor(Math.random() * gridX);
     const ry = Math.floor(Math.random() * gridY);
     const strength = spontaneousMinIntensity + (spontaneousMaxIntensity - spontaneousMinIntensity) * Math.random();
-    excite(rx, ry, strength);
+    
+    // Use random wave type for spontaneous disruptions
+    const waveTypes = ['standard', 'harmonic', 'quantum', 'void'];
+    const randomWaveType = waveTypes[Math.floor(Math.random() * waveTypes.length)];
+    
+    excite(rx, ry, strength, 1, randomWaveType);
   }
 }, spontaneousInterval);
 

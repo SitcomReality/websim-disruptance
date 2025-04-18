@@ -72,8 +72,8 @@ export function useDisruptor(x, y) {
     }
   }
   
-  // Apply disruptor effect to field
-  excite(x, y, disruptor.strength, disruptor.radius);
+  // Apply disruptor effect to field with specific wave type
+  excite(x, y, disruptor.strength, disruptor.radius, disruptor.waveType);
   
   // Start cooldown
   if (disruptor.cooldown > 0) {
@@ -87,7 +87,8 @@ export function useDisruptor(x, y) {
       x: x,
       y: y,
       strength: disruptor.strength,
-      radius: disruptor.radius
+      radius: disruptor.radius,
+      waveType: disruptor.waveType
     }
   }));
   
@@ -155,4 +156,11 @@ export function unlockDisruptor(disruptorId) {
  */
 function handleHistoryLog(event) {
   // This could be used to record disruptor usage statistics
+}
+
+/**
+ * Get all available disruptors
+ */
+export function getAvailableDisruptors() {
+  return disruptorsUnlocked.map(id => DISRUPTOR_TYPES[id.toUpperCase()]);
 }
