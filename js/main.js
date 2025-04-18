@@ -4,7 +4,7 @@ import { initializeCanvas, render, handleResize, getCanvas } from 'renderer';
 import { stepField, excite } from 'field';
 import { setupInputHandlers } from 'input';
 import { getUiState } from 'ui/state';
-import { applyProperty } from 'ui/properties';
+import { applyProperty } from './ui/components/properties/PropertyManager.js';
 import { spontaneousInterval, spontaneousChance, spontaneousMinIntensity, spontaneousMaxIntensity, gridX, gridY } from 'config';
 import { initializeUi } from 'ui/manager';
 import { initializeResources } from './systems/resources/ResourceManager.js';
