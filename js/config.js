@@ -10,3 +10,16 @@ export const restoringFactor = 0.002; // Additional force pulling displacement b
 
 // Rendering parameters
 export const baseRadius = 5; // Base radius of dots
+export const radiusScale = 7; // How much displacement affects radius
+export const baseOpacity = 0.7; // Base opacity of dots
+export const opacityScale = 0.3; // How much displacement affects opacity
+
+// Input parameters
+export const clickStrength = 1.5; // Initial impact strength on click
+export const dragStrength = 0.2; // Impact strength while dragging
+
+// Spontaneous disruption parameters
+export const spontaneousInterval = 250; // ms between checks for spontaneous disruption
+export const spontaneousChance = 0.03; // Probability of spontaneous disruption per interval
+export const spontaneousMinIntensity = 0.3; // Minimum strength of spontaneous disruption
+export const spontaneousMaxIntensity = 0.8; // Maximum strength of spontaneous disruption
