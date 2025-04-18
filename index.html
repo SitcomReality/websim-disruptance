@@ -4,228 +4,67 @@
   <meta charset="UTF-8">
   <title>Disruptance</title>
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
-  <style>
-    html, body {
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      background: #0e1726;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', sans-serif;
-      overflow: hidden;
-      color: #fff;
-      width: 100vw;
-      height: 100vh;
-    }
-    body {
-      display: flex; 
-      flex-direction: column; 
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-    }
-    h1 {
-      letter-spacing: 0.08em;
-      font-size: 3.5rem;
-      margin: 2rem 0 0 0;
-      text-shadow: 
-        0 2px 20px #77f5e2,
-        0 0px 2px #2b3a52;
-      font-weight: 900;
-      background: linear-gradient(90deg, #05f3ff 30%, #fd658d 80%);
-      background-clip: text;
-      -webkit-background-clip: text;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-      position: relative;
-    }
-    #viz-container {
-      width: 80vw;
-      max-width: 1100px;
-      height: 52vh;
-      margin-top: 2vh;
-      background: transparent;
-      z-index: 1;
-      pointer-events: none;
-    }
-    .instruction {
-      font-size: 1.25rem;
-      margin: 1.2rem 0 0.6rem 0;
-      opacity: 0.75;
-      font-weight: 400;
-      text-align: center;
-      z-index: 3;
-      max-width: 60vw;
-      text-shadow: 0 1px 8px #000c;
-    }
-    .credit {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      opacity: 0.5;
-      font-size: 0.97rem;
-      z-index: 10;
-      letter-spacing:0.06em;
-    }
-    @media (max-width: 600px) {
-      h1 { font-size: 2.1rem;}
-      .instruction { font-size: 1rem;}
-      #viz-container { height: 36vh;}
-      .credit { font-size: 0.83rem;}
-    }
-  </style>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>Disruptance</h1>
-  <div class="instruction">Click or drag to disrupt the calm. Watch the disturbance ripple across the field.</div>
-  <div id="viz-container"></div>
+  <!-- UI Overlay Container -->
+  <div id="ui-overlay">
+    <!-- Notification Area -->
+    <div id="notification-container"></div>
+    
+    <!-- HUD Container -->
+    <div id="hud-container">
+      <div id="resource-display"></div>
+      <div id="status-indicators"></div>
+    </div>
+    
+    <!-- Splash Screen Container -->
+    <div id="splash-container" class="active">
+      <div class="splash-content">
+        <h1>Disruptance</h1>
+        <p>Click or drag to disrupt the calm. Watch the disturbance ripple across the field.</p>
+        <button id="start-game-btn" class="ui-button">Start Experience</button>
+      </div>
+    </div>
+    
+    <!-- History Panel (Collapsible) -->
+    <div id="history-panel" class="ui-panel collapsed">
+      <div class="panel-header">
+        <h3>History</h3>
+        <button class="toggle-panel-btn">▼</button>
+      </div>
+      <div class="panel-content">
+        <div id="history-graph"></div>
+        <div id="history-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Visualization -->
+  <div id="viz-container">
+    <canvas id="viz-canvas"></canvas>
+  </div>
+  
   <div class="credit">2024 &mdash; Interactive Visualization</div>
-  <script type="module">
-    // Interactive WebGL-inspired Disruption Visualization using SVG and JS
 
-    const container = document.getElementById('viz-container');
-    const width = container.clientWidth, height = container.clientHeight;
-    const gridX = 64, gridY = 28; // grid resolution
-    const spacingX = width / (gridX - 1), spacingY = height / (gridY - 1);
-
-    /** 2D field representing displacement (like a ripple mesh) */
-    let field = [];
-    let velocity = [];
-    for (let y = 0; y < gridY; y++) {
-      field[y] = [];
-      velocity[y] = [];
-      for (let x = 0; x < gridX; x++) {
-        field[y][x] = 0;
-        velocity[y][x] = 0;
+  <script type="importmap">
+    {
+      "imports": {
+        "config": "./js/config.js",
+        "field": "./js/field.js",
+        "renderer": "./js/renderer.js",
+        "input": "./js/input.js",
+        "ui/manager": "./js/ui/UiManager.js",
+        "ui/notifications": "./js/ui/components/notifications/NotificationManager.js",
+        "ui/hud": "./js/ui/components/hud/HudManager.js",
+        "ui/splash": "./js/ui/components/splash/SplashManager.js",
+        "ui/panels": "./js/ui/components/panels/PanelManager.js",
+        "ui/state": "./js/ui/UiState.js",
+        "ui/events": "./js/ui/UiEvents.js"
       }
     }
-
-    const damping = 0.985;
-    const tension = 0.15;
-    // Make SVG
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('width', width);
-    svg.setAttribute('height', height);
-    svg.style.display = "block";
-    svg.style.overflow = "visible";
-    container.appendChild(svg);
-
-    // Build grid of circles initialized at zero displacement
-    const points = [];
-    for (let y = 0; y < gridY; y++) {
-      for (let x = 0; x < gridX; x++) {
-        const cx = x * spacingX, cy = y * spacingY;
-        const circle = document.createElementNS(svgNS, 'circle');
-        circle.setAttribute('cx', cx);
-        circle.setAttribute('cy', cy);
-        circle.setAttribute('r', 5);
-        circle.setAttribute('fill', 'url(#dot-gradient)');
-        circle.setAttribute('opacity', 0.85);
-        svg.appendChild(circle);
-        points.push({x, y, cx, cy, circle});
-      }
-    }
-
-    // SVG definitions: dynamic radial dot gradient
-    const defs = document.createElementNS(svgNS, 'defs');
-    const rg = document.createElementNS(svgNS, 'radialGradient');
-    rg.setAttribute('id', 'dot-gradient');
-    rg.innerHTML = `
-      <stop offset="0%" stop-color="#fff" />
-      <stop offset="60%" stop-color="#86fff3" />
-      <stop offset="95%" stop-color="#0ebea3"/>
-      <stop offset="100%" stop-color="#092943" />
-    `;
-    defs.appendChild(rg);
-    svg.insertBefore(defs, svg.firstChild);
-
-    // Animation Loop
-    function stepField() {
-      let nextField = [];
-      // 2D finite difference: neighbors coupling
-      for (let y = 0; y < gridY; y++) {
-        nextField[y] = [];
-        for (let x = 0; x < gridX; x++) {
-          let here = field[y][x];
-          let sum = 0;
-          let count = 0;
-          // 4 neighbors
-          if (x>0) { sum += field[y][x-1]; count++; }
-          if (x<gridX-1) { sum += field[y][x+1]; count++; }
-          if (y>0) { sum += field[y-1][x]; count++; }
-          if (y<gridY-1) { sum += field[y+1][x]; count++; }
-          const average = sum/count || 0;
-          // update velocity
-          let force = (average - here)*tension;
-          velocity[y][x] = (velocity[y][x] + force) * damping;
-          nextField[y][x] = here + velocity[y][x];
-        }
-      }
-      field = nextField;
-    }
-
-    function render() {
-      for (let p=0; p<points.length; p++) {
-        let pt = points[p];
-        let z = field[pt.y][pt.x];
-        let r = 7 + 17*Math.abs(z);
-        pt.circle.setAttribute('r', r);
-        // Color based on displacement
-        let col;
-        if (z > 0) col = `rgb(${81+z*200|0},${255-50*z|0},${225-130*z|0})`;
-        else col = `rgb(${133-z*80|0},${167+z*190|0},${243+z*70|0})`;
-        pt.circle.setAttribute('fill', col);
-        pt.circle.setAttribute('opacity', 0.70 + 0.30*Math.max(0,1-Math.abs(z)*3));
-      }
-    }
-
-    // Animate
-    function animate() {
-      for (let i=0; i<2; i++) stepField();
-      render();
-      requestAnimationFrame(animate);
-    }
-    animate();
-
-    // Handle input: click/disrupt/excite
-    function excite(x, y, strength=1) {
-      // find nearest grid point and apply disturbance + neighbors
-      const gx = Math.round(x / spacingX), gy = Math.round(y / spacingY);
-      for (let dy=-2; dy<=2; dy++)
-      for (let dx=-2; dx<=2; dx++) {
-        let xx = gx+dx, yy = gy+dy;
-        if (xx>=0 && xx<gridX && yy>=0 && yy<gridY) {
-          let d = Math.abs(dx)+Math.abs(dy);
-          let s = strength * Math.max(0,1-d*0.37);
-          field[yy][xx] += s;
-        }
-      }
-    }
-    // Event listeners for click and drag
-    let dragging = false;
-    svg.addEventListener('pointerdown', e => {
-      dragging = true;
-      const rect = svg.getBoundingClientRect();
-      excite(e.clientX - rect.left, e.clientY - rect.top, 0.7);
-    });
-    svg.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const rect = svg.getBoundingClientRect();
-      excite(e.clientX - rect.left, e.clientY - rect.top, 0.17);
-    });
-    window.addEventListener('pointerup', ()=>{ dragging=false; });
-
-    // For fun: occasional spontaneous disruptions
-    setInterval(()=>{
-      if (Math.random()<0.12) {
-        let rx = Math.random()*width, ry = Math.random()*height;
-        let s = 0.19 + 0.35*Math.random();
-        excite(rx, ry, s);
-      }
-    }, 1400);
   </script>
+  <script type="module" src="js/main.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
