@@ -1,6 +1,9 @@
 // Manages the simulation field state and physics updates
 
-import { gridX, gridY, damping, tension, restoringFactor } from 'config';
+import {
+  gridX, gridY, damping, tension, restoringFactor,
+  endothermiaFactor, spiteThreshold, spiteFactor // New physics params
+} from 'config';
 
 let field = []; // 2D array for displacement values
 let velocity = []; // 2D array for velocity values
@@ -27,23 +30,48 @@ export function stepField() {
     nextField[y] = [];
     for (let x = 0; x < gridX; x++) {
       let here = field[y][x];
-      let sum = 0;
+      let sumDisplacement = 0;
       let count = 0;
-      // Accumulate displacement from 4 neighbors
-      if (x > 0)        { sum += field[y][x - 1]; count++; }
-      if (x < gridX - 1) { sum += field[y][x + 1]; count++; }
-      if (y > 0)        { sum += field[y - 1][x]; count++; }
-      if (y < gridY - 1) { sum += field[y + 1][x]; count++; }
+      let spiteForce = 0; // Initialize Spite Diversion force for this point
 
-      const average = count > 0 ? sum / count : 0;
+      // Check neighbors
+      const neighbors = [
+        { dx: -1, dy: 0 }, { dx: 1, dy: 0 },
+        { dx: 0, dy: -1 }, { dx: 0, dy: 1 }
+      ];
 
-      // Update velocity based on tension, restoring force, and damping
+      for (const { dx, dy } of neighbors) {
+        const nx = x + dx;
+        const ny = y + dy;
+
+        if (nx >= 0 && nx < gridX && ny >= 0 && ny < gridY) {
+          const neighborDisplacement = field[ny][nx];
+          sumDisplacement += neighborDisplacement;
+          count++;
+
+          // --- Spite Diversion Logic ---
+          // If the neighbor has a significantly opposite displacement, push away from it
+          if (Math.sign(here) !== Math.sign(neighborDisplacement) &&
+              Math.abs(here - neighborDisplacement) > spiteThreshold) {
+                // Force is directed away from the spiteful neighbor
+                spiteForce += (here - neighborDisplacement) * spiteFactor;
+          }
+          // --- End Spite Diversion Logic ---
+        }
+      }
+
+      const average = count > 0 ? sumDisplacement / count : 0;
+
+      // Update velocity based on tension, restoring force, damping, Endothermia, and Spite
       // The tension force tries to equalize with neighbors
       let tensionForce = (average - here) * tension;
       // The restoring force always pulls the displacement back towards zero
       let selfRestoringForce = -here * restoringFactor;
+      // Endothermia: small constant positive force (can be adjusted)
+      let endothermiaForce = endothermiaFactor * (Math.random() - 0.4); // Add slight randomness
 
-      let totalForce = tensionForce + selfRestoringForce;
+      // Total force includes the new Spite Diversion component
+      let totalForce = tensionForce + selfRestoringForce + endothermiaForce + spiteForce;
 
       velocity[y][x] = (velocity[y][x] + totalForce) * damping;
 
@@ -57,19 +85,18 @@ export function stepField() {
 /** Applies a disturbance to the field */
 export function excite(gx, gy, strength = 1) {
   // Apply disturbance in a small radius around the target grid point
-  // (Could "Hypercondria" influence the spread or intensity here?)
   for (let dy = -2; dy <= 2; dy++) {
     for (let dx = -2; dx <= 2; dx++) {
       let xx = gx + dx;
       let yy = gy + dy;
       // Check bounds
       if (xx >= 0 && xx < gridX && yy >= 0 && yy < gridY) {
-        let dist = Math.abs(dx) + Math.abs(dy); // Manhattan distance
-        let falloff = Math.max(0, 1 - dist * 0.37); // Simple linear falloff
-        let appliedStrength = strength * falloff;
+        let dist = Math.sqrt(dx*dx + dy*dy); // Euclidean distance for smoother falloff
+        let falloff = Math.max(0, 1 - dist * 0.4); // Adjusted falloff
+        let appliedStrength = strength * falloff * falloff; // Squared falloff for sharper peak
         field[yy][xx] += appliedStrength;
-        // Optional: Directly add to velocity for a sharper impact
-        // velocity[yy][xx] += appliedStrength * 0.1;
+        // Optional: Add a bit to velocity for immediate impact
+        velocity[yy][xx] += appliedStrength * 0.05;
       }
     }
   }

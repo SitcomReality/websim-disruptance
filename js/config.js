@@ -4,9 +4,12 @@ export const gridX = 64; // Horizontal grid resolution
 export const gridY = 28; // Vertical grid resolution
 
 // Physics parameters
-export const damping = 0.985; // How quickly ripples fade (Existential Inertia aspect?)
+export const damping = 0.985; // How quickly ripples fade
 export const tension = 0.15; // How strongly points pull on neighbors
 export const restoringFactor = 0.002; // Additional force pulling displacement back to zero
+export const endothermiaFactor = 0.00005; // Slow constant energy gain (Endothermia)
+export const spiteThreshold = 0.8; // Displacement magnitude difference to trigger Spite Diversion
+export const spiteFactor = 0.03; // Strength of the repulsive force in Spite Diversion
 
 // Rendering parameters
 export const baseRadius = 5; // Base radius of dots
