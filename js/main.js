@@ -4,10 +4,14 @@ import { initializeCanvas, render, handleResize, getCanvas } from 'renderer';
 import { stepField, excite } from 'field';
 import { setupInputHandlers } from 'input';
 import { spontaneousInterval, spontaneousChance, spontaneousMinIntensity, spontaneousMaxIntensity, gridX, gridY } from 'config';
+import { initializeUi } from 'ui/manager';
 
 const container = document.getElementById('viz-container');
 
-// Initialization
+// Initialize UI system
+initializeUi();
+
+// Canvas initialization
 const canvasElement = initializeCanvas(container);
 if (canvasElement) {
     setupInputHandlers(canvasElement); 
@@ -16,12 +20,16 @@ if (canvasElement) {
     // Optionally display an error message to the user
 }
 
+// Game state
+let gamePaused = true;
 
 // Animation Loop
 function animate() {
-  // Run multiple simulation steps per frame for smoother ripples
-  for (let i = 0; i < 2; i++) {
-    stepField();
+  if (!gamePaused) {
+    // Run multiple simulation steps per frame for smoother ripples
+    for (let i = 0; i < 2; i++) {
+      stepField();
+    }
   }
   render(); 
   requestAnimationFrame(animate);
@@ -32,10 +40,22 @@ if (canvasElement) {
     animate();
 }
 
+// Listen for game state changes
+document.addEventListener('game:start', () => {
+  gamePaused = false;
+});
+
+document.addEventListener('game:pause', () => {
+  gamePaused = true;
+});
+
+document.addEventListener('game:resume', () => {
+  gamePaused = false;
+});
 
 // Spontaneous Disruptions
 setInterval(() => {
-  if (Math.random() < spontaneousChance) {
+  if (!gamePaused && Math.random() < spontaneousChance) {
     // Excite a random grid point
     const rx = Math.floor(Math.random() * gridX);
     const ry = Math.floor(Math.random() * gridY);
@@ -44,7 +64,6 @@ setInterval(() => {
     excite(rx, ry, strength);
   }
 }, spontaneousInterval);
-
 
 // Handle window resize
 let resizeTimeout;

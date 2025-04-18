@@ -1,0 +1,60 @@
+// Main UI orchestrator
+
+import { initializeNotifications } from 'ui/notifications';
+import { initializeHud } from 'ui/hud';
+import { initializeSplash } from 'ui/splash';
+import { initializePanels } from 'ui/panels';
+import { initializeUiState } from 'ui/state';
+import { initializeUiEvents } from 'ui/events';
+
+let initialized = false;
+
+/**
+ * Initialize the entire UI system
+ */
+export function initializeUi() {
+  if (initialized) return;
+  
+  console.log('Initializing UI system...');
+  
+  // Initialize core UI state and events first
+  initializeUiState();
+  initializeUiEvents();
+  
+  // Then initialize components
+  initializeNotifications();
+  initializeHud();
+  initializeSplash();
+  initializePanels();
+  
+  initialized = true;
+  
+  // Dispatch UI ready event
+  document.dispatchEvent(new CustomEvent('ui:ready'));
+}
+
+/**
+ * Get the element with the given ID, or create it if it doesn't exist
+ */
+export function getOrCreateElement(id, parentId, tagName = 'div') {
+  let element = document.getElementById(id);
+  if (!element) {
+    element = document.createElement(tagName);
+    element.id = id;
+    const parent = parentId ? document.getElementById(parentId) : document.body;
+    if (parent) {
+      parent.appendChild(element);
+    } else {
+      console.warn(`Parent element with ID "${parentId}" not found, appending to body instead`);
+      document.body.appendChild(element);
+    }
+  }
+  return element;
+}
+
+/**
+ * Check if the UI system is initialized
+ */
+export function isUiInitialized() {
+  return initialized;
+}
