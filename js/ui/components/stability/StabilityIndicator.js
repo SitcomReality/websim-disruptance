@@ -66,7 +66,7 @@ function updateStabilityDisplay(event) {
   if (!stabilityElement) return;
   
   // Update fill percentage
-  stabilityElement.fill.style.width = `${stability}%';
+  stabilityElement.fill.style.width = `${stability}%`;
   
   // Update color based on stability level
   if (stability < 20) {
