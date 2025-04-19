@@ -1,0 +1,20 @@
+/* Main global + layout styles (import all partials here) */
+@import url("./base.css");
+@import url("./layout.css");
+@import url("./typography.css");
+@import url("./credit.css");
+@import url("./visualization.css");
+@import url("./notifications.css");
+@import url("./hud.css");
+@import url("./splash.css");
+@import url("./panels.css");
+@import url("./disruptors.css");
+@import url("./challenges.css");
+@import url("./patterns.css");
+@import url("./stability.css");
+@import url("./anomalies.css");
+@import url("./gameover.css");
+@import url("./wavetype.css");
+@import url("./mode-selection.css");
+@import url("./property.css");
+@import url("./responsive.css");
