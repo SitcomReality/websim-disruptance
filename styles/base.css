@@ -1,0 +1,21 @@
+/* Basic Reset & Base Body Styles */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #0e1726;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+  overflow: hidden;
+  color: #fff;
+  width: 100vw;
+  height: 100vh;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+

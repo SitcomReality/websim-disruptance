@@ -1,0 +1,90 @@
+.ui-panel {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  width: 300px;
+  background: rgba(30, 45, 70, 0.8);
+  backdrop-filter: blur(4px);
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  transition: height 0.3s ease;
+  overflow: hidden;
+  z-index: 120;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  background: rgba(20, 30, 50, 0.5);
+  cursor: pointer;
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.toggle-panel-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  transition: transform 0.3s;
+  cursor: pointer;
+}
+
+.ui-panel.collapsed .toggle-panel-btn {
+  transform: rotate(180deg);
+}
+
+.panel-content {
+  padding: 15px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.ui-panel.collapsed .panel-content {
+  display: none;
+}
+
+/* Specific Panel Positioning */
+#history-panel {
+  left: 20px;
+  bottom: 20px;
+}
+
+.anomaly-panel {
+  top: 80px;
+  right: 20px;
+  bottom: auto;
+  left: auto;
+}
+
+.property-panel {
+  left: 340px;
+  bottom: 20px;
+}
+
+#history-graph {
+  height: 150px;
+  margin-bottom: 15px;
+  background: rgba(14, 23, 38, 0.5);
+  border-radius: 4px;
+}
+
+#history-log {
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.log-entry {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.log-time {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.8rem;
+}

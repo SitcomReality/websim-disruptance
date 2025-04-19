@@ -1,0 +1,72 @@
+.anomaly-panel { 
+  /* styled in panels.css for placement */ 
+}
+.anomaly-item {
+  background: rgba(40,55,80,0.6);
+  border-radius: 6px;
+  margin-bottom: 10px;
+  padding: 12px;
+  border-left: 4px solid #05f3ff;
+}
+.anomaly-item.medium { 
+  border-left-color: #ffdd57; 
+}
+.anomaly-item.high { 
+  border-left-color: #ff3860; 
+}
+.anomaly-header {
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+  margin-bottom: 5px;
+}
+.anomaly-name { 
+  font-weight: 500; 
+  font-size: 0.95rem; 
+}
+.anomaly-timer {
+  font-size: 0.85rem; 
+  padding: 2px 6px; 
+  border-radius: 10px;
+  background: rgba(0,0,0,0.3);
+}
+.anomaly-timer.urgent { 
+  background: rgba(255,221,87,0.3); 
+  color: #ffdd57; 
+}
+.anomaly-timer.critical {
+  background: rgba(255,56,96,0.3); 
+  color: #ff3860;
+  animation: pulse 1s infinite;
+}
+.anomaly-location { 
+  font-size: 0.8rem; 
+  opacity: 0.7; 
+  margin-bottom: 5px; 
+}
+.anomaly-description { 
+  font-size: 0.85rem; 
+  margin-bottom: 10px; 
+}
+.anomaly-controls { 
+  display: flex; 
+  gap: 8px; 
+}
+.anomaly-controls button {
+  background: rgba(255,255,255,0.15); 
+  border: none; 
+  color: #fff;
+  padding: 4px 8px; 
+  border-radius: 4px; 
+  font-size: 0.8rem; 
+  cursor: pointer;
+}
+.anomaly-controls button:hover { 
+  background: rgba(255,255,255,0.25); 
+}
+.no-anomalies {
+  text-align: center; 
+  padding: 20px; 
+  opacity: 0.6; 
+  font-style: italic; 
+}

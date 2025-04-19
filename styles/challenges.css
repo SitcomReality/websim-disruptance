@@ -1,0 +1,44 @@
+.challenge-container {
+  position: fixed;
+  top: 20px; right: 20px;
+  width: 300px;
+  background: rgba(30, 45, 70, 0.8);
+  backdrop-filter: blur(4px);
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+  z-index: 110;
+  padding: 15px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.challenge-container.collapsed { width: 40px; height: 40px; overflow: hidden; padding: 0; }
+.challenge-toggle-btn {
+  position: absolute; top: 5px; right: 5px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: none; border: none; color: #fff;
+  font-size: 1.2rem; cursor: pointer; z-index: 1;
+}
+.challenge {
+  margin-bottom: 15px; padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.challenge-name { font-size: 1rem; font-weight: 500; margin-bottom: 3px; }
+.challenge-description { font-size: 0.85rem; opacity: 0.8; margin-bottom: 8px; }
+.progress-bar {
+  height: 6px; background: rgba(255,255,255,0.2);
+  border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #05f3ff 0%, #fd658d 100%);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+.challenge-progress { display: flex; align-items: center; }
+.progress-text { font-size: 0.8rem; margin-right: 10px; min-width: 40px; }
+.completed-challenges h4 {
+  font-size: 0.9rem; margin: 15px 0 10px; opacity: 0.8;
+}
+.challenge.completed .challenge-name { color: #77f5e2; }
+

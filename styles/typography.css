@@ -1,0 +1,17 @@
+/* Title Styling */
+h1 {
+  letter-spacing: 0.08em;
+  font-size: 3.5rem;
+  margin: 2rem 0 0 0;
+  text-shadow:
+    0 2px 20px #77f5e2,
+    0 0px 2px #2b3a52;
+  font-weight: 900;
+  background: linear-gradient(90deg, #05f3ff 30%, #fd658d 80%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  position: relative;
+  z-index: 2;
+}

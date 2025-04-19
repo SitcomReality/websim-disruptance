@@ -1,0 +1,35 @@
+@media (max-width: 768px) {
+  #hud-container, .ui-panel, .challenge-container, .pattern-container, .anomaly-panel, .property-panel {
+    position: relative;
+    width: 90%;
+    max-width: 400px;
+    margin: 10px auto;
+    top: auto; left: auto; right: auto; bottom: auto;
+  }
+  #ui-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+  #notification-container {
+    position: relative;
+    width: 90%;
+    max-width: 400px;
+    top: auto; right: auto;
+    margin-bottom: 10px;
+  }
+  #viz-container {
+    width: 90%;
+    height: 45vh;
+    margin-top: 1vh;
+  }
+  h1 { font-size: 2.5rem; margin-top: 1rem; }
+  .credit { display: none; }
+  .game-over-content, .splash-content {
+     width: 90%; padding: 20px;
+  }
+}
+

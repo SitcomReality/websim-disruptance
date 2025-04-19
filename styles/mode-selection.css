@@ -1,0 +1,19 @@
+.mode-selection {
+  display: flex; gap: 15px; margin: 20px 0; justify-content: center;
+}
+.mode-option {
+  width: 200px; padding: 15px; background: rgba(40,60,90,0.5);
+  border: 2px solid transparent; border-radius: 10px; cursor: pointer;
+  transition: all 0.2s;
+}
+.mode-option:hover {
+  background: rgba(50,70,100,0.7);
+  transform: translateY(-2px);
+}
+.mode-option.selected {
+  border-color: #05f3ff;
+  background: rgba(60,80,120,0.6);
+}
+.mode-option h3 { margin:0 0 10px 0; font-size: 1.1rem; }
+.mode-option p { font-size: 0.85rem; opacity: 0.8; margin: 0; }
+
