@@ -52,11 +52,20 @@ h1 {
   align-items: center; /* Added for canvas centering */
 }
 
-#viz-canvas { 
+#viz-canvas {
   display: block;
   width: 100%;
   height: 100%;
   cursor: crosshair;
+}
+
+/* Anomaly Overlay Canvas */
+#anomaly-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none; /* Ensure this doesn't block canvas clicks */
+  z-index: 5; /* Above main canvas, below UI elements */
 }
 
 /* Credit Text */
@@ -77,12 +86,28 @@ h1 {
   left: 0;
   width: 100%;
   height: 100%;
-  pointer-events: none; /* Allow clicking through by default */
+  pointer-events: none; /* Allow clicking through the overlay itself */
   z-index: 100;
 }
 
-#ui-overlay > * {
-  pointer-events: auto; /* Re-enable pointer events for UI elements */
+/* Default pointer events for direct children (specific widgets) */
+#ui-overlay > #hud-container,
+#ui-overlay > #notification-container,
+#ui-overlay > .ui-panel,
+#ui-overlay > .challenge-container,
+#ui-overlay > .pattern-container,
+#ui-overlay > .property-panel {
+  pointer-events: auto; /* Re-enable pointer events for specific UI widgets */
+}
+
+/* Specific handling for full-screen overlays */
+#ui-overlay > #splash-container,
+#ui-overlay > #game-over-container {
+  pointer-events: none; /* Disabled by default */
+}
+#ui-overlay > #splash-container.active,
+#ui-overlay > #game-over-container.active {
+  pointer-events: auto; /* Enabled only when active */
 }
 
 /* NOTIFICATION SYSTEM */
@@ -108,6 +133,7 @@ h1 {
   transform: translateX(120%);
   transition: transform 0.3s ease-out;
   border-left: 4px solid #05f3ff;
+  pointer-events: auto; /* Notifications should always be interactive */
 }
 
 .notification.visible {
@@ -203,13 +229,13 @@ h1 {
   align-items: center;
   z-index: 200;
   opacity: 0;
-  pointer-events: none;
+  /* pointer-events: none; <-- Controlled by parent #ui-overlay */
   transition: opacity 0.5s ease;
 }
 
 #splash-container.active {
   opacity: 1;
-  pointer-events: all;
+  /* pointer-events: all; <-- Controlled by parent #ui-overlay */
 }
 
 .splash-content {
@@ -280,6 +306,7 @@ h1 {
   border: none;
   color: #fff;
   transition: transform 0.3s;
+  cursor: pointer; /* Ensure toggle button is clickable */
 }
 
 .ui-panel.collapsed .toggle-panel-btn {
@@ -294,6 +321,24 @@ h1 {
 
 .ui-panel.collapsed .panel-content {
   display: none;
+}
+
+/* Specific Panel Positioning */
+#history-panel {
+  left: 20px;
+  bottom: 20px;
+}
+
+.anomaly-panel {
+  top: 80px; /* Adjust as needed to avoid HUD */
+  right: 20px;
+  bottom: auto; /* Override default panel position */
+  left: auto; /* Override default panel position */
+}
+
+.property-panel {
+  left: 340px; /* Position next to history panel */
+  bottom: 20px;
 }
 
 #history-graph {
@@ -613,13 +658,7 @@ h1 {
 }
 
 /* ANOMALY SYSTEM UI */
-.anomaly-panel {
-  position: fixed;
-  top: 80px;
-  right: 20px;
-  width: 300px;
-  z-index: 120;
-}
+/* .anomaly-panel is styled above in PANELS SYSTEM */
 
 .anomaly-item {
   background: rgba(40, 55, 80, 0.6);
@@ -717,13 +756,13 @@ h1 {
   align-items: center;
   z-index: 300;
   opacity: 0;
-  pointer-events: none;
+  /* pointer-events: none; <-- Controlled by parent #ui-overlay */
   transition: opacity 0.5s ease;
 }
 
 .game-over-container.active {
   opacity: 1;
-  pointer-events: all;
+  /* pointer-events: all; <-- Controlled by parent #ui-overlay */
 }
 
 .game-over-content {
@@ -909,30 +948,56 @@ h1 {
   margin: 0;
 }
 
+/* Property Panel Specific Styles */
+.property-panel {
+  z-index: 121; /* Ensure it's above other panels if overlapping */
+}
+
 /* RESPONSIVE ADJUSTMENTS */
-@media (max-width: 600px) {
-  h1 { font-size: 2.1rem;}
-  #viz-container { height: 36vh;}
-  .credit { font-size: 0.83rem;}
-  
-  #notification-container {
+@media (max-width: 768px) { /* Adjust breakpoint if needed */
+  #hud-container, .ui-panel, .challenge-container, .pattern-container, .anomaly-panel, .property-panel {
+    position: relative; /* Allow stacking in a column */
     width: 90%;
-    right: 5%;
+    max-width: 400px;
+    margin: 10px auto;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
   }
-  
-  .ui-panel {
-    width: 90%;
-    left: 5%;
-  }
-  
-  #hud-container {
-    top: 10px;
-    left: 10px;
+
+  #ui-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto; /* Allow scrolling on small screens */
     padding: 10px;
+    box-sizing: border-box;
   }
-  
-  .challenge-container, .pattern-container {
+
+  #notification-container {
+    position: relative;
     width: 90%;
-    right: 5%;
+    max-width: 400px;
+    top: auto;
+    right: auto;
+    margin-bottom: 10px;
+  }
+
+  #viz-container {
+    width: 90%;
+    height: 45vh; /* Adjust height for smaller screens */
+    margin-top: 1vh;
+  }
+
+  h1 {
+    font-size: 2.5rem; /* Adjust title size */
+    margin-top: 1rem;
+  }
+  .credit { display: none; } /* Hide credit on small screens */
+
+  .game-over-content, .splash-content {
+     width: 90%;
+     padding: 20px;
   }
 }
